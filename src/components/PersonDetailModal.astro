@@ -119,9 +119,19 @@ const personsView = persons.map((p) => {
 
     // Header info
     if (avatarEl) {
-      avatarEl.innerHTML = person.avatarSrc
-        ? `<img src="${person.avatarSrc}" alt="${person.name}" class="h-full w-full ${person.avatarSrc.includes('/avatars/pig-') ? 'object-contain bg-white' : 'object-cover'}" onerror="this.parentElement.textContent='${person.avatarFallback}'" />`
-        : `<span>${person.avatarFallback}</span>`;
+      avatarEl.textContent = person.avatarFallback;
+      if (person.avatarSrc) {
+        const img = document.createElement('img');
+        img.alt = person.name;
+        img.className = person.avatarSrc.includes('/avatars/pig-')
+          ? 'h-full w-full object-contain bg-white'
+          : 'h-full w-full object-cover';
+        img.onerror = () => {
+          if (img.parentElement === avatarEl) avatarEl.textContent = person.avatarFallback;
+        };
+        img.src = person.avatarSrc;
+        avatarEl.replaceChildren(img);
+      }
     }
     if (nameEl) nameEl.textContent = person.name;
     if (rankEl) rankEl.textContent = `#${person.rank || 'N/A'}`;

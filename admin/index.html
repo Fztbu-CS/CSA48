@@ -578,16 +578,19 @@
 
     // Material 3 Avatar renderer
     function getAvatarHtml(avatar, name, sizeClass = 'h-12 w-12 text-base') {
-      avatar = isImageSrc(avatar) ? avatar : defaultPigAvatar(name);
-      const isImg = isImageSrc(avatar);
-      const fallback = (!isImg && avatar && avatar.length <= 4) ? avatar : (name ? name[0] : '?');
-      return `
-        <div class="flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full bg-md-primary-container text-md-on-primary-container font-bold shadow-xs">
-          ${isImg
-            ? `<img src="${avatar}" alt="${name || ''}" class="h-full w-full ${avatar.includes('/avatars/pig-') ? 'object-contain bg-white' : 'object-cover'}" onerror="this.parentElement.textContent='${fallback}'" />`
-            : `<span>${fallback}</span>`}
-        </div>
-      `;
+      const custom = isImageSrc(avatar);
+      const src = custom ? avatar : defaultPigAvatar(name);
+      const fallback = !custom && avatar && avatar.length <= 4 ? avatar : (name ? name[0] : '?');
+      const frame = document.createElement('div');
+      frame.className = `flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full bg-md-primary-container text-md-on-primary-container font-bold shadow-xs`;
+      const img = document.createElement('img');
+      img.alt = name || '';
+      img.dataset.fallback = fallback;
+      img.className = src.includes('/avatars/pig-') ? 'h-full w-full object-contain bg-white' : 'h-full w-full object-cover';
+      img.setAttribute('onerror', 'this.parentElement.textContent = this.dataset.fallback');
+      img.setAttribute('src', src);
+      frame.append(img);
+      return frame.outerHTML;
     }
 
     // Material 3 Snackbar Toast
@@ -796,7 +799,9 @@
       image.src = src;
       image.alt = `${name || '新猪猪'}的头像`;
       image.className = `h-full w-full ${src.includes('/avatars/pig-') ? 'object-contain bg-white' : 'object-cover'}`;
-      image.onerror = () => { previewBox.textContent = name ? name[0] : '?'; };
+      image.onerror = () => {
+        if (image.parentElement === previewBox) previewBox.textContent = name ? name[0] : '?';
+      };
       previewBox.replaceChildren(image);
     }
 
