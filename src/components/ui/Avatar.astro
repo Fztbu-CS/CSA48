@@ -40,8 +40,9 @@ const sizeClasses = {
       <img
         src={src}
         alt={name}
-        class:list={['h-full w-full object-cover', imgClass]}
-        onerror={`this.parentElement.textContent='${fallback}'`}
+        class:list={['h-full w-full', src.includes('/avatars/pig-') ? 'object-contain bg-white' : 'object-cover', imgClass]}
+        data-fallback={fallback}
+        onerror="this.parentElement.textContent = this.dataset.fallback"
       />
     ) : (
       <span>{fallback}</span>
